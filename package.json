@@ -1,0 +1,9 @@
+{
+  "name": "contractor-pay-and-goals",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "latest",
+    "@netlify/identity": "^2.0.1"
+  }
+}

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contractor sign in</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0a0a;--card:#151515;--card2:#1e1e1e;--line:#2c2c2c;--blue:#3a7bd5;--orange:#e8531a;--ink:#f2f2f2;--mute:#a0a0a0;--green:#3ecf8e;--red:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 70% at 50% 0%,#13233b 0%,#0a0a0a 60%);color:var(--ink);font:16px/1.5 'Open Sans',system-ui,sans-serif;display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-left,0px)) 24px max(16px,env(safe-area-inset-right,0px))}
+[hidden]{display:none!important}
+main{width:100%;max-width:420px}
+.brand{text-align:center;margin-bottom:20px}
+.brand h1{font:700 clamp(32px,8vw,44px)/1.05 'Oswald',Impact,sans-serif;margin:0}
+.brand h1 b{color:var(--orange)}
+.brand p{color:var(--mute);margin:8px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:16px;padding:22px}
+h2{font:600 22px 'Oswald',sans-serif;margin:0 0 6px}
+.sub{color:var(--mute);font-size:15px;margin:0 0 14px}
+label{display:block;color:var(--mute);font-size:14px;margin:12px 0 6px}
+input{width:100%;background:var(--card2);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px 14px;font:16px 'Open Sans',sans-serif;min-height:50px}
+input:focus,button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.go{width:100%;margin-top:18px;min-height:52px;border:0;border-radius:12px;background:var(--orange);color:#fff;font:600 20px 'Oswald',sans-serif;cursor:pointer}
+.go:disabled{opacity:.6;cursor:wait}
+.alt{width:100%;margin-top:10px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:600 15px 'Open Sans',sans-serif;cursor:pointer}
+.link{background:none;border:0;color:var(--blue);font:600 14px 'Open Sans',sans-serif;cursor:pointer;padding:8px 0;margin-top:6px}
+.msg{margin:14px 0 0;padding:10px 12px;border-radius:10px;font-size:15px}
+.msg.err{background:#3a1414;border:1px solid var(--red);color:#ffd6d6}
+.msg.ok{background:#0f2a1f;border:1px solid var(--green);color:#cff5e3}
+.lock{width:56px;height:56px;margin:0 auto 12px;display:block}
+.foot{text-align:center;color:var(--mute);font-size:13px;margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">
+    <h1>Contractor <b>pay</b> &amp; goals</h1>
+    <p>Approved contractors only</p>
+  </div>
+
+  <section class="card" id="vLoading"><h2>Checking your access…</h2><p class="sub">One moment.</p></section>
+
+  <form class="card" id="vLogin" hidden>
+    <h2>Sign in</h2>
+    <p class="sub">Use the email you were invited with.</p>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <button class="go" id="loginBtn" type="submit">Sign in</button>
+    <button class="link" id="forgotBtn" type="button">Forgot your password?</button>
+    <p class="msg" id="loginMsg" hidden></p>
+  </form>
+
+  <form class="card" id="vInvite" hidden>
+    <h2>You're approved</h2>
+    <p class="sub">Choose a password to finish setting up your account.</p>
+    <label for="newPw">New password</label>
+    <input id="newPw" type="password" autocomplete="new-password" minlength="8" required>
+    <label for="newPw2">Type it again</label>
+    <input id="newPw2" type="password" autocomplete="new-password" minlength="8" required>
+    <button class="go" id="inviteBtn" type="submit">Create my account</button>
+    <p class="msg" id="inviteMsg" hidden></p>
+  </form>
+
+  <form class="card" id="vReset" hidden>
+    <h2>Set a new password</h2>
+    <p class="sub">Pick a new password for your account.</p>
+    <label for="rPw">New password</label>
+    <input id="rPw" type="password" autocomplete="new-password" minlength="8" required>
+    <label for="rPw2">Type it again</label>
+    <input id="rPw2" type="password" autocomplete="new-password" minlength="8" required>
+    <button class="go" id="resetBtn" type="submit">Save password</button>
+    <p class="msg" id="resetMsg" hidden></p>
+  </form>
+
+  <section class="card" id="vPending" hidden>
+    <svg class="lock" viewBox="0 0 56 56" aria-hidden="true"><rect x="10" y="24" width="36" height="26" rx="6" fill="#e8531a"/><path d="M18 24v-6a10 10 0 0 1 20 0v6" fill="none" stroke="#3a7bd5" stroke-width="5" stroke-linecap="round"/><circle cx="28" cy="36" r="4" fill="#0a0a0a"/></svg>
+    <h2 id="pendTitle">Waiting for approval</h2>
+    <p class="sub" id="pendText">You're signed in, but your access hasn't been turned on yet. Once it's approved, tap Check again.</p>
+    <button class="go" id="recheckBtn" type="button">Check again</button>
+    <button class="alt" id="outBtn" type="button">Sign out</button>
+    <p class="msg" id="pendMsg" hidden></p>
+    <p class="foot" id="diag" style="text-align:left;margin-top:14px"></p>
+  </section>
+
+  <section class="card" id="vForgot" hidden>
+    <h2>Forgot your password?</h2>
+    <p class="sub">Ask your manager to send you a password reset email. Open the link in that email on this device, and you'll be able to pick a new password here.</p>
+    <button class="alt" id="backBtn" type="button">Back to sign in</button>
+  </section>
+
+  <p class="foot">Access is by invitation. Need access? Ask your manager to approve your email.</p>
+</main>
+
+<script type="module">
+const $=id=>document.getElementById(id);
+const APP='/tools';
+const ROLES=['rep','admin'];
+const views=['vLoading','vLogin','vInvite','vReset','vPending','vForgot'];
+const show=v=>views.forEach(x=>$(x).hidden=x!==v);
+const say=(id,text,ok)=>{const m=$(id);m.textContent=text;m.className='msg '+(ok?'ok':'err');m.hidden=!text};
+const busy=(btn,on,label)=>{btn.disabled=on;if(label)btn.textContent=label};
+const rolesOf=u=>u?.app_metadata?.roles||u?.roles||u?.appMetadata?.roles||[];
+const approved=u=>rolesOf(u).some(r=>ROLES.includes(String(r).trim().toLowerCase()));
+// When Netlify refuses /app/ it shows this page at that address, so never bounce back there automatically.
+const deniedHere=location.pathname.startsWith('/tools');
+
+let id;
+try{id=await import('https://cdn.jsdelivr.net/npm/@netlify/identity@2.0.1/+esm')}
+catch(e){try{id=await import('https://esm.sh/@netlify/identity@2.0.1')}catch(e2){}}
+if(!id){show('vLogin');say('loginMsg','Sign-in could not load. Check your connection and refresh the page.');throw new Error('identity failed to load')}
+
+const jwtRoles=()=>{try{const c=document.cookie.split('; ').find(x=>x.startsWith('nf_jwt='));if(!c)return null;const b=c.slice(7).split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(atob(b)).app_metadata?.roles||[]}catch(e){return null}};
+const diag=u=>{const jr=jwtRoles();$('diag').textContent=`Signed in as ${u?.email||'unknown'} · roles on account: ${rolesOf(u).join(', ')||'none'} · roles in login: ${jr?jr.join(', ')||'none':'not found'}`};
+// Netlify itself decides who gets into /app/. This page only sends signed-in people there.
+const enter=u=>{
+  if(!u){show('vLogin');return}
+  if(!deniedHere){location.replace(APP);return}
+  $('pendTitle').textContent='No access yet';
+  $('pendText').textContent='Your account is signed in but isn\'t approved, or its access was removed. If your manager just approved you, tap Check again.';
+  diag(u);show('vPending');
+};
+
+const hash=location.hash;
+const recoveryToken=(hash.match(/recovery_token=([^&]+)/)||[])[1];
+
+try{
+  if(recoveryToken){
+    show('vReset');
+  }else{
+    const res=hash.includes('_token=')?await id.handleAuthCallback():null;
+    if(res?.type==='invite'&&res.token){window._inviteToken=res.token;show('vInvite')}
+    else{
+      const u=res?.user||await id.getUser();
+      if(u)enter(u);else show('vLogin');
+    }
+    if(hash.includes('_token='))history.replaceState(null,'',location.pathname);
+  }
+}catch(e){show('vLogin');say('loginMsg','That link has expired or was already used. Sign in, or ask for a new email.')}
+
+$('vLogin').addEventListener('submit',async e=>{
+  e.preventDefault();say('loginMsg','');busy($('loginBtn'),true,'Signing in…');
+  try{const u=await id.login($('email').value.trim(),$('pw').value);enter(u||await id.getUser())}
+  catch(err){say('loginMsg','That email and password didn\'t match an approved account.')}
+  busy($('loginBtn'),false,'Sign in');
+});
+
+$('vInvite').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if($('newPw').value!==$('newPw2').value){say('inviteMsg','The two passwords don\'t match.');return}
+  busy($('inviteBtn'),true,'Creating…');
+  try{
+    let u=await id.acceptInvite(window._inviteToken,$('newPw').value);
+    if(!u||!rolesOf(u).length){try{u=await id.login(u?.email||'',$('newPw').value)}catch(_){}}
+    enter(u||await id.getUser());
+  }catch(err){say('inviteMsg','This invite link has expired or was already used. Ask for a new invite.')}
+  busy($('inviteBtn'),false,'Create my account');
+});
+
+$('vReset').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const pw=$('rPw').value;
+  if(pw!==$('rPw2').value){say('resetMsg','The two passwords don\'t match.');return}
+  busy($('resetBtn'),true,'Saving…');
+  try{
+    let u=null;
+    if(typeof id.recoverPassword==='function'){u=await id.recoverPassword(recoveryToken,pw)}
+    else{const r=await id.handleAuthCallback();u=r?.user;await id.updateUser({password:pw})}
+    history.replaceState(null,'',location.pathname);
+    say('resetMsg','Password saved.',true);
+    enter(u||await id.getUser());
+  }catch(err){say('resetMsg','This reset link has expired or was already used. Ask for a new one.')}
+  busy($('resetBtn'),false,'Save password');
+});
+
+$('recheckBtn').onclick=async()=>{
+  busy($('recheckBtn'),true,'Checking…');
+  try{if(typeof id.refreshSession==='function')await id.refreshSession()}catch(e){}
+  location.replace(APP);
+};
+$('outBtn').onclick=async()=>{try{await id.logout()}catch(e){}location.replace('/')};
+$('forgotBtn').onclick=()=>show('vForgot');
+$('backBtn').onclick=()=>show('vLogin');
+</script>
+</body>
+</html>

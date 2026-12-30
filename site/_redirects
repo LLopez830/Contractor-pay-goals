@@ -1,0 +1,7 @@
+# Only approved contractors (role "rep" or "admin", any capitalization) can open the tools
+/tools       /tools.html   200!  Role=rep,admin,Rep,Admin,REP,ADMIN
+/tools.html  /tools.html   200!  Role=rep,admin,Rep,Admin,REP,ADMIN
+/tools       /index.html   401!
+/tools.html  /index.html   401!
+# Old address from the first version
+/app/*       /tools        301!
