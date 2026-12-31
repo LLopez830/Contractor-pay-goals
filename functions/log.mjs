@@ -26,10 +26,14 @@ export default async (req) => {
   const store = getStore('rep-logs')
   const key = `reps/${user.id}`
   const me = { email: user.email, isAdmin: roles.includes('admin') }
+  // A pay level set by an admin wins over whatever the rep entered.
+  const level = await store.get(`levels/${encodeURIComponent(String(user.email).trim().toLowerCase())}`, { type: 'json', consistency: 'strong' })
+  const lockedPrior = level && Number.isFinite(level.prior) ? level.prior : null
 
   if (req.method === 'GET') {
     const doc = await store.get(key, { type: 'json', consistency: 'strong' })
-    return Response.json({ me, doc: doc || null })
+    if (doc && lockedPrior !== null) doc.prior = lockedPrior
+    return Response.json({ me, doc: doc || null, lockedPrior })
   }
 
   if (req.method === 'PUT') {
@@ -43,13 +47,13 @@ export default async (req) => {
     const doc = {
       email: user.email,
       name: nameOf(user),
-      prior: Math.max(0, Number(body?.prior) || 0),
+      prior: lockedPrior !== null ? lockedPrior : Math.max(0, Number(body?.prior) || 0),
       goals,
       deals,
       updated: new Date().toISOString(),
     }
     await store.setJSON(key, doc)
-    return Response.json({ ok: true, me })
+    return Response.json({ ok: true, me, lockedPrior })
   }
 
   return new Response('Method not allowed', { status: 405 })

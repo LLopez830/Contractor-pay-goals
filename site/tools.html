@@ -299,6 +299,7 @@ render();
   </div>
 </div></header>
 <style>
+#goals input:disabled{opacity:.55}
 #goals .syncbar{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px}
 #goals .syncbar i{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none}
 #goals .syncbar.ok i{background:var(--green)}#goals .syncbar.warn i{background:var(--orange)}
@@ -361,7 +362,7 @@ render();
         <div><label for="gIncome">Income goal ($)</label><input id="gIncome" type="text" inputmode="decimal"></div>
         <div><label for="gDeals">Deals sold goal</label><input id="gDeals" type="text" inputmode="numeric"></div>
         <div><label for="gAppts">Appointments set goal</label><input id="gAppts" type="text" inputmode="numeric"></div>
-        <div><label for="gPrior">Deals sold before tracking</label><input id="gPrior" type="text" inputmode="numeric"></div>
+        <div><label for="gPrior">Deals sold before tracking</label><input id="gPrior" type="text" inputmode="numeric"><small id="gPriorNote" class="small" hidden style="display:block;margin-top:6px">Set by your manager</small></div>
       </div>
       <p class="small">Goals are saved for each month on this device. "Deals sold before tracking" sets your starting pay level; every sale you log counts toward the next level.</p>
     </section>
@@ -407,7 +408,8 @@ let D=load('gt-data',{prior:0,goals:{},deals:[]});
 const IDURL='https://cdn.jsdelivr.net/npm/@netlify/identity@2.0.1/+esm';
 const strip=({_pay,_tier,...d})=>d;
 const pack=()=>({prior:num(D.prior),goals:D.goals,deals:D.deals.map(strip)});
-let syncOn=false,dirty=false,timer=null;
+let syncOn=false,dirty=false,timer=null,priorLocked=false;
+const lockPrior=p=>{priorLocked=true;D.prior=p;$('gPrior').value=p;$('gPrior').disabled=true;$('gPriorNote').hidden=false};
 const setSync=(t,c)=>{$('syncTxt').textContent=t;$('syncBar').className='syncbar'+(c?' '+c:'')};
 async function api(method,body,retry=true){
   const r=await fetch('/api/log',{method,credentials:'same-origin',headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
@@ -538,7 +540,7 @@ function fillGoals(){
 }
 function saveGoals(){
   D.goals[key()]={income:num($('gIncome').value),deals:num($('gDeals').value),appts:num($('gAppts').value)};
-  D.prior=num($('gPrior').value);
+  if(!priorLocked)D.prior=num($('gPrior').value);
   persist();render();
 }
 ['gIncome','gDeals','gAppts','gPrior'].forEach(id=>$(id).addEventListener('input',saveGoals));
@@ -584,12 +586,13 @@ fillGoals();render();
     const r=await api('GET');
     if(r.me?.isAdmin)document.dispatchEvent(new CustomEvent('isadmin'));
     const srv=r.doc;
+    if(r.lockedPrior!=null)lockPrior(r.lockedPrior);
     if(srv){
-      D={prior:srv.prior||0,goals:srv.goals||{},deals:Array.isArray(srv.deals)?srv.deals:[]};
+      D={prior:priorLocked?D.prior:(srv.prior||0),goals:srv.goals||{},deals:Array.isArray(srv.deals)?srv.deals:[]};
       save('gt-data',pack());syncOn=true;fillGoals();render();
       setSync('Synced with your account','ok');
     }else{
-      syncOn=true;dirty=true;push();
+      fillGoals();render();syncOn=true;dirty=true;push();
     }
   }catch(e){setSync('Offline. Entries are saved on this phone for now.','warn')}
 })();
@@ -639,6 +642,22 @@ fillGoals();render();
 #admin .msg{color:var(--mute);text-align:center;padding:30px 12px;border:2px dashed var(--line);border-radius:14px;margin-top:18px}
 #admin .msg b{display:block;color:var(--ink);font:600 22px 'Oswald',sans-serif;margin-bottom:4px}
 #admin .note{color:var(--mute);font-size:14px;margin-top:14px}
+#admin .lvlbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:18px}
+#admin .lvlbox h2{font:600 20px 'Oswald',sans-serif;margin:0 0 4px}
+#admin .lvlbox p{color:var(--mute);font-size:14px;margin:0 0 12px}
+#admin .lvlrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#admin .lvlrow input{background:var(--card2);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:8px 12px;font:16px 'Open Sans',sans-serif;min-height:44px}
+#admin .lvlrow input.em{flex:1 1 220px}
+#admin .lvlrow input.ct{width:110px;flex:none;font:600 18px 'Oswald',sans-serif}
+#admin .lvlrow button{min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:600 14px 'Open Sans',sans-serif;cursor:pointer}
+#admin .lvlrow button.save{background:var(--orange);border-color:var(--orange);color:#fff;font:600 16px 'Oswald',sans-serif;padding:6px 18px}
+#admin .lvlrow button.clr{background:transparent;color:var(--mute)}
+#admin .lvlout{font-size:14px;margin-top:8px;color:var(--mute)}
+#admin .lvlout b{color:var(--orange)}
+#admin .lvlout.ok{color:var(--green)}#admin .lvlout.err{color:#ff8a8a}
+#admin .det .lvlwrap{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+#admin .det .lvlwrap h3{font:600 16px 'Oswald',sans-serif;margin:0 0 8px}
+#admin .tag{display:inline-block;background:#3a1a0e;border:1px solid var(--orange);color:#ffd2bf;border-radius:999px;padding:0 8px;font-size:12px;margin-left:6px}
 </style>
 <header class="band"><div class="wrap hd">
   <h1>Team <b>admin</b></h1>
@@ -655,6 +674,17 @@ fillGoals();render();
     <div class="stat"><span>Deals sold</span><b id="tDeals">0</b></div>
     <div class="stat"><span>Appointments set</span><b id="tAppts">0</b></div>
     <div class="stat"><span>Close rate</span><b id="tClose">–</b></div>
+  </div>
+  <div class="lvlbox">
+    <h2>Set a rep's pay level</h2>
+    <p>Enter how many deals they've already sold. Use this for established reps, even before they first sign in. Reps can't change a level you set.</p>
+    <div class="lvlrow" data-lvl>
+      <input class="em" id="lvEmail" type="email" placeholder="Rep's email" autocomplete="off">
+      <input class="ct" type="text" inputmode="numeric" placeholder="Deals" aria-label="Deals already sold">
+      <button type="button" data-p="0">New</button><button type="button" data-p="35">Level 2</button><button type="button" data-p="70">Level 3</button>
+      <button type="button" class="save" data-save>Save</button>
+    </div>
+    <div class="lvlout" data-out></div>
   </div>
   <div class="reps" id="aReps"></div>
   <p class="note">Each rep's entries save to their account as they log them. Pay is worked out with the contractor scale from each rep's starting deal count. Tap a rep to see every entry.</p>
@@ -674,7 +704,8 @@ const pad=n=>String(n).padStart(2,'0');
 const tierFor=k=>TIERS.find(t=>k<=t.max);
 const rateIn=(t,f)=>t.r[BRK.findIndex(b=>f>=b)];
 const isSale=d=>d.sold&&d.role!=='set';
-const now=new Date();let Y=now.getFullYear(),M=now.getMonth();let REPS=null,loading=false;
+const now=new Date();let Y=now.getFullYear(),M=now.getMonth();let REPS=null,loading=false,LEVELS={};
+const lvlText=n=>{const t=tierFor((Number(n)||0)+1);return `${t.name} · ${fmt(t.m)} marketer`};
 
 function payAll(rep){
   const all=[...(rep.deals||[])].sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id);
@@ -707,24 +738,65 @@ function render(){
     const pct=x.g.income?Math.min(100,x.earn/x.g.income*100):0;
     const lvl=tierFor(x.total+1);
     const list=x.mine.length?`<div class="scroll"><table><thead><tr><th>Date</th><th>Customer</th><th>Role</th><th>Result</th><th class="r">Funded</th><th class="r">Rate</th><th class="r">Pay</th></tr></thead><tbody>${x.mine.map(d=>`<tr><td>${esc(d.date.slice(5).replace('-','/'))}</td><td>${esc(d.name||'–')}</td><td>${ROLE[d.role]||''}</td><td>${d.sold?'Sold':'Not sold'}</td><td class="r">${d.funded?fmt2(d.funded):'–'}</td><td class="r">${d._rate?Math.round(d._rate*100)+'%':'–'}</td><td class="r">${fmt2(d._pay)}</td></tr>`).join('')}</tbody></table></div>`:`<p class="note">Nothing logged in ${MONTHS[M]}.</p>`;
-    return `<details><summary><div class="who"><b>${esc(x.r.name||x.r.email)}</b><small>${esc(x.r.name?x.r.email+' · ':'')}${lvl.name} · ${x.total} sold all-time</small></div>
+    return `<details><summary><div class="who"><b>${esc(x.r.name||x.r.email)}</b><small>${esc(x.r.name?x.r.email+' · ':'')}${lvl.name} · ${x.total} sold all-time${x.r.pending?' · hasn\'t signed in yet':''}</small></div>
       <div class="n pay"><b>${fmt(x.earn)}</b><small>of ${fmt(x.g.income)}</small><div class="bar"><i style="width:${pct}%"></i></div></div>
       <div class="n"><b>${x.deals}/${x.g.deals}</b><small>deals</small></div>
       <div class="n"><b>${x.appts}/${x.g.appts}</b><small>appts set</small></div>
       <div class="n"><b>${x.ran?Math.round(x.deals/x.ran*100)+'%':'–'}</b><small>close rate</small></div></summary>
-      <div class="det">${list}</div></details>`;
+      <div class="det">${list}
+        <div class="lvlwrap"><h3>Pay level${x.r.locked?'<span class="tag">Set by you</span>':''}</h3>
+          <div class="lvlrow" data-lvl data-email="${esc(x.r.email)}">
+            <input class="ct" type="text" inputmode="numeric" value="${Number(x.r.prior)||0}" aria-label="Deals sold before tracking">
+            <button type="button" data-p="0">New</button><button type="button" data-p="35">Level 2</button><button type="button" data-p="70">Level 3</button>
+            <button type="button" class="save" data-save>Save</button>${x.r.locked?'<button type="button" class="clr" data-clear>Let rep set it</button>':''}
+          </div>
+          <div class="lvlout" data-out>Deals sold before tracking. Now: <b>${lvlText(x.r.prior)}</b> on their next sale.</div>
+        </div></div></details>`;
   }).join('');
 }
 
 async function loadTeam(){
   if(loading)return;loading=true;render();
-  try{const r=await fetch('/api/admin',{credentials:'same-origin'});if(!r.ok)throw new Error(r.status);REPS=(await r.json()).reps||[]}
+  try{
+    const r=await fetch('/api/admin',{credentials:'same-origin'});if(!r.ok)throw new Error(r.status);
+    const j=await r.json();
+    LEVELS={};for(const l of j.levels||[])LEVELS[String(l.email).toLowerCase()]=l;
+    const seen=new Set();
+    REPS=(j.reps||[]).map(x=>{const k=String(x.email||'').toLowerCase();seen.add(k);const l=LEVELS[k];return l?{...x,prior:l.prior,locked:true}:x});
+    for(const k in LEVELS)if(!seen.has(k))REPS.push({email:LEVELS[k].email,name:'',prior:LEVELS[k].prior,goals:{},deals:[],locked:true,pending:true});
+  }
   catch(e){REPS=null}
   loading=false;render();
 }
 const go=d=>{M+=d;if(M<0){M=11;Y--}if(M>11){M=0;Y++}render()};
 $('aPrev').onclick=()=>go(-1);$('aNext').onclick=()=>go(1);$('aRefresh').onclick=loadTeam;
 document.addEventListener('adminopen',()=>{if(!REPS)loadTeam();else render()});
+async function saveLevel(row,prior){
+  const out=row.parentElement.querySelector('[data-out]');
+  const email=row.dataset.email||row.querySelector('.em')?.value.trim();
+  if(!email){out.className='lvlout err';out.textContent='Enter the rep\'s email.';return}
+  if(prior!==null&&(!Number.isFinite(prior)||prior<0)){out.className='lvlout err';out.textContent='Enter a deal count of 0 or more.';return}
+  out.className='lvlout';out.textContent='Saving…';
+  try{
+    const r=await fetch('/api/admin',{method:'PUT',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({email,prior})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||'Couldn\'t save.');
+    const open=[...document.querySelectorAll('#aReps details[open] [data-email]')].map(e=>e.dataset.email);
+    REPS=null;await loadTeam();
+    document.querySelectorAll('#aReps [data-email]').forEach(e=>{if(open.includes(e.dataset.email)||e.dataset.email.toLowerCase()===email.toLowerCase())e.closest('details').open=true});
+    const msg=prior===null?`Cleared. ${email} can set their own deal count again.`:`Saved. ${email} is at ${lvlText(prior)} on their next sale.`;
+    const target=row.dataset.email?document.querySelector(`#aReps [data-email="${CSS.escape(row.dataset.email)}"]`)?.parentElement.querySelector('[data-out]'):out;
+    if(target){target.className='lvlout ok';target.textContent=msg}
+    if(!row.dataset.email){row.querySelector('.em').value='';row.querySelector('.ct').value=''}
+  }catch(e){out.className='lvlout err';out.textContent=e.message||'Couldn\'t save. Try again.'}
+}
+document.getElementById('admin').addEventListener('click',e=>{
+  const row=e.target.closest('[data-lvl]');if(!row)return;
+  const p=e.target.closest('[data-p]');
+  if(p){row.querySelector('.ct').value=p.dataset.p;const out=row.parentElement.querySelector('[data-out]');out.className='lvlout';out.innerHTML=`Will be <b>${lvlText(p.dataset.p)}</b> on their next sale. Tap Save.`;return}
+  if(e.target.closest('[data-save]')){const v=String(row.querySelector('.ct').value).replace(/[^0-9.]/g,'');saveLevel(row,v===''?NaN:Math.round(Number(v)))}
+  if(e.target.closest('[data-clear]'))saveLevel(row,null);
+});
 render();
 }
 </script>
