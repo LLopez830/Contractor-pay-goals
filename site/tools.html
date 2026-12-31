@@ -71,11 +71,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Open Sans',sy
 #calc .tier{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
 #calc .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
 #calc .hd>div:first-child{flex:1 1 320px}
-#calc .count{background:var(--card);border:1px solid var(--blue);border-radius:14px;padding:12px;flex:0 0 220px}
+#calc .count{background:var(--card);border:1px solid var(--blue);border-radius:14px;padding:12px;flex:0 0 250px}
+#calc .count small{color:var(--mute);font-size:12px}
 #calc .count label{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
 #calc .stp{display:flex;gap:6px}
 #calc .stp button{flex:none;width:44px;min-height:44px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;font:600 22px 'Oswald',sans-serif;cursor:pointer}
-#calc #count{flex:1;text-align:center;padding:6px;min-height:44px;font-size:22px}
+#calc #count,#calc #countA{flex:1;text-align:center;padding:6px;min-height:44px;font-size:22px}
 #calc .tierTag{margin-top:8px;color:var(--orange);font:600 15px 'Oswald',sans-serif}
 #calc .pill{background:var(--orange);color:#fff;border-radius:999px;padding:4px 12px;font:600 14px 'Oswald',sans-serif}
 #goals header{border-bottom:3px solid var(--blue);background:linear-gradient(180deg,#121a26,#0a0a0a)}
@@ -103,6 +104,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Open Sans',sy
 #goals .g .bar{height:12px;background:#0c0c0c;border-radius:999px;overflow:hidden;margin-top:8px;border:1px solid var(--line)}
 #goals .g .bar i{display:block;height:100%;background:var(--orange);border-radius:999px;transition:width .4s}
 #goals .g.done .bar i{background:var(--green)}
+#goals .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+#goals .tile{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+#goals .tile span{display:block;color:var(--mute);font-size:13px}
+#goals .tile b{display:block;font:700 34px/1.1 'Oswald',sans-serif;color:var(--ink)}
+#goals .tile em{display:block;font-style:normal;font-size:14px;color:var(--mute)}
+#goals .tile em strong{color:var(--orange);font-family:'Oswald',sans-serif;font-weight:600}
+#goals .tile small{display:block;color:var(--mute);font-size:13px}
 #goals .lvl{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-top:12px}
 #goals .lvl b{color:var(--orange);font-family:'Oswald',sans-serif;font-size:16px}
 #goals .main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -156,9 +164,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Open Sans',sy
     <p>Enter your deals sold to set your pay level. Then pick your role, enter the sale price and funding %, and see what you earn on the deal.</p>
   </div>
   <div class="count">
-    <label for="count">Deals sold</label>
-    <div class="stp"><button id="cm" aria-label="One less deal">−</button><input id="count" type="text" inputmode="numeric" autocomplete="off" value="0"><button id="cp" aria-label="One more deal">+</button></div>
-    <div class="tierTag" id="tierTag">New · 0–35 sold</div>
+    <label for="count">Sales so far <small>(sets commission %)</small></label>
+    <div class="stp"><button id="cm" aria-label="One less sale">−</button><input id="count" type="text" inputmode="numeric" autocomplete="off" value="0"><button id="cp" aria-label="One more sale">+</button></div>
+    <label for="countA" style="margin-top:10px">Sold appointments set <small>(sets marketer pay)</small></label>
+    <div class="stp"><button id="am" aria-label="One less appointment">−</button><input id="countA" type="text" inputmode="numeric" autocomplete="off" value="0"><button id="ap" aria-label="One more appointment">+</button></div>
+    <div class="tierTag" id="tierTag">Commission New · Marketer New</div>
   </div>
 </div></header>
 
@@ -202,7 +212,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Open Sans',sy
     <section class="card">
       <div class="tier"><h2 style="margin:0">Commission scale</h2><span class="pill" id="pill">Marketer $400</span></div>
       <div class="scroll"><table><thead><tr><th>Funded amount</th><th>Commission</th></tr></thead><tbody id="scale"></tbody></table></div>
-      <p class="note">The funded amount sets the percentage, and the percentage is paid on the funded amount. Sale price is only used to work out the funded amount. Marketer pay is paid per sold appointment you set; unsold appointments pay nothing. Your level goes up after 35 and after 70 deals sold.</p>
+      <p class="note">The funded amount sets the percentage, and the percentage is paid on the funded amount. Sale price is only used to work out the funded amount. Marketer pay is paid per sold appointment you set; unsold appointments pay nothing. Commission % moves up after 35 and 70 sales. Marketer pay moves up after 35 and 70 sold appointments you set.</p>
     </section>
   </div>
 </div></main>
@@ -214,8 +224,9 @@ const TIERS=[
  {max:35,name:'New',range:'0–35 sold',m:400,r:[.16,.14,.12,.11,.10,.10]},
  {max:70,name:'Level 2',range:'36–70 sold',m:450,r:[.18,.16,.14,.13,.11,.10]},
  {max:Infinity,name:'Level 3',range:'71+ sold',m:500,r:[.22,.18,.16,.15,.12,.10]}];
-let T=TIERS[0],SCALE=[],MARKETER=400;
-const setTier=()=>{const n=Math.max(0,parseInt(document.getElementById('count').value)||0);T=TIERS.find(t=>n<=t.max);MARKETER=T.m;SCALE=BRK.map((b,i)=>[b[0],T.r[i],b[1]])};
+let T=TIERS[0],MT=TIERS[0],SCALE=[],MARKETER=400;
+// Commission % goes by sales; marketer pay goes by sold appointments the rep set. This deal is the next one (+1).
+const setTier=()=>{const g=id=>Math.max(0,parseInt(document.getElementById(id).value)||0);T=TIERS.find(t=>g('count')+1<=t.max);MT=TIERS.find(t=>g('countA')+1<=t.max);MARKETER=MT.m;SCALE=BRK.map((b,i)=>[b[0],T.r[i],b[1]])};
 const ROLES=[
   {id:'set',t:'I set the appointment',d:'Someone else ran it. Marketer pay if it sells.'},
   {id:'both',t:'I set it and sold it',d:'Marketer pay plus your commission.'},
@@ -238,7 +249,7 @@ const money=n=>n.toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFr
 
 function render(){
   setTier();
-  $('tierTag').textContent=`${T.name} · ${T.range}`;
+  $('tierTag').textContent=`Commission ${T.name} · Marketer ${MT.name}`;
   $('pill').textContent=`Marketer ${fmt(MARKETER)}`;
   document.querySelectorAll('#roles .opt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===S.role));
   $('soldYes').setAttribute('aria-pressed',S.sold);$('soldNo').setAttribute('aria-pressed',!S.sold);
@@ -273,11 +284,13 @@ $('pctChips').addEventListener('click',e=>{const b=e.target.closest('[data-c]');
 $('pct').addEventListener('input',()=>{syncFunded();render()});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){$('price').value=Number(b.dataset.p).toLocaleString('en-US');syncFunded();render()}});
 $('price').addEventListener('input',()=>{syncFunded();render()});
-const saveCount=()=>{try{localStorage.setItem('dealCount',$('count').value)}catch(e){}};
-try{const c=localStorage.getItem('dealCount');if(c)$('count').value=c}catch(e){}
-const bump=d=>{$('count').value=Math.max(0,(parseInt($('count').value)||0)+d);saveCount();render()};
-$('cm').onclick=()=>bump(-1);$('cp').onclick=()=>bump(1);
+const saveCount=()=>{try{localStorage.setItem('dealCount',$('count').value);localStorage.setItem('apptCount',$('countA').value)}catch(e){}};
+try{const c=localStorage.getItem('dealCount');if(c)$('count').value=c;const a=localStorage.getItem('apptCount');if(a)$('countA').value=a}catch(e){}
+const bump=(id,d)=>{$(id).value=Math.max(0,(parseInt($(id).value)||0)+d);saveCount();render()};
+$('cm').onclick=()=>bump('count',-1);$('cp').onclick=()=>bump('count',1);
+$('am').onclick=()=>bump('countA',-1);$('ap').onclick=()=>bump('countA',1);
 $('count').addEventListener('input',()=>{saveCount();render()});
+$('countA').addEventListener('input',()=>{saveCount();render()});
 $('funded').addEventListener('input',()=>{syncPct();render()});
 $('funded').addEventListener('blur',()=>{const f=num('funded');if(f)$('funded').value=money(f)});
 $('price').addEventListener('blur',()=>{const p=price();if(p)$('price').value=p.toLocaleString('en-US')});
@@ -321,7 +334,10 @@ render();
     <div class="g" id="gDealsBox"><h3>Deals sold <span id="dealsTxt">0 / 10</span></h3><div class="bar"><i id="dealsBar" style="width:0%"></i></div></div>
     <div class="g" id="gApptsBox"><h3>Appointments set <span id="apptsTxt">0 / 25</span></h3><div class="bar"><i id="apptsBar" style="width:0%"></i></div></div>
     <div class="g" id="gCloseBox"><h3>Close rate <span id="closeTxt">–</span></h3><div class="bar"><i id="closeBar" style="width:0%"></i></div></div>
-    <div class="lvl"><span>Pay level now</span><b id="lvlTxt">New · $400 marketer</b><span id="lvlNext"></span></div>
+    <div class="tiles">
+      <div class="tile"><span>Total sales</span><b id="cntS">0</b><em>Commission <strong id="lvlTxt">New</strong></em><small id="lvlNext"></small></div>
+      <div class="tile"><span>Total sold appts set</span><b id="cntA">0</b><em>Marketer <strong id="lvlTxtA">New · $400</strong></em><small id="lvlNextA"></small></div>
+    </div>
   </div>
 </div></section>
 
@@ -362,9 +378,11 @@ render();
         <div><label for="gIncome">Income goal ($)</label><input id="gIncome" type="text" inputmode="decimal"></div>
         <div><label for="gDeals">Deals sold goal</label><input id="gDeals" type="text" inputmode="numeric"></div>
         <div><label for="gAppts">Appointments set goal</label><input id="gAppts" type="text" inputmode="numeric"></div>
-        <div><label for="gPrior">Deals sold before tracking</label><input id="gPrior" type="text" inputmode="numeric"><small id="gPriorNote" class="small" hidden style="display:block;margin-top:6px">Set by your manager</small></div>
+        <div><label for="gPrior">Sales before tracking</label><input id="gPrior" type="text" inputmode="numeric"></div>
+        <div><label for="gPriorA">Sold appts set before tracking</label><input id="gPriorA" type="text" inputmode="numeric"></div>
       </div>
-      <p class="small">Goals are saved for each month on this device. "Deals sold before tracking" sets your starting pay level; every sale you log counts toward the next level.</p>
+      <p class="small" id="gPriorNote" hidden>Your starting counts are set by your manager.</p>
+      <p class="small">Sales set your commission % level. Sold appointments you set raise your marketer pay level. Every one you log counts toward the next level.</p>
     </section>
   </div>
 </div></main>
@@ -406,10 +424,10 @@ const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
 let D=load('gt-data',{prior:0,goals:{},deals:[]});
 const IDURL='https://cdn.jsdelivr.net/npm/@netlify/identity@2.0.1/+esm';
-const strip=({_pay,_tier,...d})=>d;
-const pack=()=>({prior:num(D.prior),goals:D.goals,deals:D.deals.map(strip)});
+const strip=({_pay,_tier,_rate,...d})=>d;
+const pack=()=>({prior:num(D.prior),priorA:num(D.priorA),goals:D.goals,deals:D.deals.map(strip)});
 let syncOn=false,dirty=false,timer=null,priorLocked=false;
-const lockPrior=p=>{priorLocked=true;D.prior=p;$('gPrior').value=p;$('gPrior').disabled=true;$('gPriorNote').hidden=false};
+const lockPrior=(p,pa)=>{priorLocked=true;D.prior=p;D.priorA=pa;$('gPrior').value=p;$('gPriorA').value=pa;$('gPrior').disabled=true;$('gPriorA').disabled=true;$('gPriorNote').hidden=false};
 const setSync=(t,c)=>{$('syncTxt').textContent=t;$('syncBar').className='syncbar'+(c?' '+c:'')};
 async function api(method,body,retry=true){
   const r=await fetch('/api/log',{method,credentials:'same-origin',headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
@@ -438,34 +456,30 @@ const rateIn=(t,f)=>t.r[BRK.findIndex(b=>f>=b)];
 const isSale=d=>d.sold&&d.role!=='set';
 
 // Pay for every deal, in date order, with the level at that point
+const isSetSold=d=>d.sold&&d.role!=='sell';
+// Commission % level counts sales; marketer pay level counts sold appointments the rep set.
 function computeAll(){
   const all=[...D.deals].sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id);
-  let count=num(D.prior);
+  let s=num(D.prior),a=num(D.priorA);
   for(const d of all){
-    const sale=isSale(d);
-    const t=tierFor(sale?count+1:Math.max(count,1));
-    let pay=0;
-    if(d.sold){
-      if(d.role!=='sell')pay+=t.m;
-      if(d.role!=='set')pay+=Math.round(d.funded*rateIn(t,d.funded)*100)/100;
-    }
-    d._pay=pay;d._tier=t;
-    if(sale)count++;
+    let pay=0;d._rate=0;
+    if(isSetSold(d)){pay+=tierFor(a+1).m;a++}
+    if(isSale(d)){const t=tierFor(s+1);d._rate=rateIn(t,d.funded);pay+=Math.round(d.funded*d._rate*100)/100;s++}
+    d._pay=pay;
   }
-  return count;
+  return {s,a};
 }
 function payPreview(){
-  const count=computeAll()+1;
-  const t=tierFor(F.role==='set'?Math.max(count-1,1):count);
+  const c=computeAll(),t=tierFor(c.s+1),mt=tierFor(c.a+1);
   const funded=Math.round(num($('fPrice').value)*num($('fPct').value))/100;
   $('fundTxt').textContent=`Funded amount: ${fmt2(funded)}${F.role!=='set'&&F.sold&&funded?` · ${Math.round(rateIn(t,funded)*100)}% at ${t.name}`:''}`;
   if(!F.sold)return 0;
-  let p=0;if(F.role!=='sell')p+=t.m;if(F.role!=='set')p+=funded*rateIn(t,funded);
+  let p=0;if(F.role!=='sell')p+=mt.m;if(F.role!=='set')p+=funded*rateIn(t,funded);
   return Math.round(p*100)/100;
 }
 
 function render(){
-  const total=computeAll();
+  const C=computeAll();
   const g=goals();
   const mine=D.deals.filter(d=>d.date.startsWith(key())).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
   const earned=mine.reduce((s,d)=>s+d._pay,0);
@@ -502,15 +516,18 @@ function render(){
   $('closeTxt').textContent=ran?`${cr}% · ${sales} of ${ran} run`:'No appointments run yet';
   $('closeBar').style.width=cr+'%';
 
-  const t=tierFor(total+1);
-  $('lvlTxt').textContent=`${t.name} · ${fmt(t.m)} marketer`;
-  $('lvlNext').textContent=t.max===Infinity?`${total} sold, top level`:`${total} sold · ${t.max-total} to next level`;
+  const t=tierFor(C.s+1),mt=tierFor(C.a+1);
+  $('cntS').textContent=C.s;$('cntA').textContent=C.a;
+  $('lvlTxt').textContent=`${t.name}`;
+  $('lvlNext').textContent=t.max===Infinity?'Top level':`${t.max-C.s} more to next level`;
+  $('lvlTxtA').textContent=`${mt.name} · ${fmt(mt.m)}`;
+  $('lvlNextA').textContent=mt.max===Infinity?'Top level':`${mt.max-C.a} more to next level`;
 
   // List
   $('listTitle').textContent=`${MONTHS[M]}'s appointments`;
   $('list').innerHTML=mine.length?mine.map(d=>{
     const dd=new Date(d.date+'T12:00');
-    const sub=d.sold?(d.role==='set'?'Sold':`Funded ${fmt2(d.funded)} · ${Math.round(rateIn(d._tier,d.funded)*100)}%`):'Not sold';
+    const sub=d.sold?(d.role==='set'?'Sold':`Funded ${fmt2(d.funded)} · ${Math.round(d._rate*100)}%`):'Not sold';
     return `<div class="item"><div class="d">${MONTHS[dd.getMonth()].slice(0,3)}<b>${dd.getDate()}</b></div><div><div class="t">${esc(d.name||ROLE[d.role])}</div><div class="s">${d.name?esc(ROLE[d.role])+' · ':''}${esc(sub)}</div></div><div class="p${d._pay?'':' z'}">${fmt2(d._pay)}</div><button class="x" data-del="${d.id}" aria-label="Remove">✕</button></div>`;
   }).join(''):`<div class="empty"><b>Nothing logged yet</b>Add your first appointment with the form, and your progress fills in here.</div>`;
 
@@ -534,16 +551,16 @@ function fillGoals(){
   const g=goals();
   $('gIncome').value=g.income.toLocaleString('en-US');
   $('gDeals').value=g.deals;$('gAppts').value=g.appts;
-  $('gPrior').value=num(D.prior);
+  $('gPrior').value=num(D.prior);$('gPriorA').value=num(D.priorA);
   const k=key();
   if(!($('fDate').value||'').startsWith(k))$('fDate').value=(k===today().slice(0,7))?today():`${k}-01`;
 }
 function saveGoals(){
   D.goals[key()]={income:num($('gIncome').value),deals:num($('gDeals').value),appts:num($('gAppts').value)};
-  if(!priorLocked)D.prior=num($('gPrior').value);
+  if(!priorLocked){D.prior=num($('gPrior').value);D.priorA=num($('gPriorA').value)}
   persist();render();
 }
-['gIncome','gDeals','gAppts','gPrior'].forEach(id=>$(id).addEventListener('input',saveGoals));
+['gIncome','gDeals','gAppts','gPrior','gPriorA'].forEach(id=>$(id).addEventListener('input',saveGoals));
 
 $('fRoles').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b){F.role=b.dataset.r;render()}});
 $('rSold').onclick=()=>{F.sold=true;render()};
@@ -586,9 +603,9 @@ fillGoals();render();
     const r=await api('GET');
     if(r.me?.isAdmin)document.dispatchEvent(new CustomEvent('isadmin'));
     const srv=r.doc;
-    if(r.lockedPrior!=null)lockPrior(r.lockedPrior);
+    if(r.lockedPrior!=null)lockPrior(r.lockedPrior,r.lockedPriorA||0);
     if(srv){
-      D={prior:priorLocked?D.prior:(srv.prior||0),goals:srv.goals||{},deals:Array.isArray(srv.deals)?srv.deals:[]};
+      D={prior:priorLocked?D.prior:(srv.prior||0),priorA:priorLocked?D.priorA:(srv.priorA||0),goals:srv.goals||{},deals:Array.isArray(srv.deals)?srv.deals:[]};
       save('gt-data',pack());syncOn=true;fillGoals();render();
       setSync('Synced with your account','ok');
     }else{
@@ -677,12 +694,11 @@ fillGoals();render();
   </div>
   <div class="lvlbox">
     <h2>Set a rep's pay level</h2>
-    <p>Enter how many deals they've already sold. Use this for established reps, even before they first sign in. Reps can't change a level you set.</p>
-    <div class="lvlrow" data-lvl>
-      <input class="em" id="lvEmail" type="email" placeholder="Rep's email" autocomplete="off">
-      <input class="ct" type="text" inputmode="numeric" placeholder="Deals" aria-label="Deals already sold">
-      <button type="button" data-p="0">New</button><button type="button" data-p="35">Level 2</button><button type="button" data-p="70">Level 3</button>
-      <button type="button" class="save" data-save>Save</button>
+    <p>Enter how many sales they've made and how many sold appointments they've set. Use this for established reps, even before they first sign in. Reps can't change a level you set.</p>
+    <div data-lvl id="lvTop">
+      <div class="lvlrow"><input class="em" id="lvEmail" type="email" placeholder="Rep's email" autocomplete="off"></div>
+      <div id="lvTopRows"></div>
+      <div class="lvlrow" style="margin-top:8px"><button type="button" class="save" data-save>Save</button></div>
     </div>
     <div class="lvlout" data-out></div>
   </div>
@@ -705,18 +721,18 @@ const tierFor=k=>TIERS.find(t=>k<=t.max);
 const rateIn=(t,f)=>t.r[BRK.findIndex(b=>f>=b)];
 const isSale=d=>d.sold&&d.role!=='set';
 const now=new Date();let Y=now.getFullYear(),M=now.getMonth();let REPS=null,loading=false,LEVELS={};
-const lvlText=n=>{const t=tierFor((Number(n)||0)+1);return `${t.name} · ${fmt(t.m)} marketer`};
+const lvlText=(s,a)=>`commission ${tierFor((Number(s)||0)+1).name}, marketer ${tierFor((Number(a)||0)+1).name} (${fmt(tierFor((Number(a)||0)+1).m)})`;
 
 function payAll(rep){
   const all=[...(rep.deals||[])].sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id);
-  let count=Number(rep.prior)||0;
+  let s=Number(rep.prior)||0,a=Number(rep.priorA)||0;
   for(const d of all){
-    const sale=isSale(d),t=tierFor(sale?count+1:Math.max(count,1));
-    let pay=0;
-    if(d.sold){if(d.role!=='sell')pay+=t.m;if(d.role!=='set')pay+=Math.round(d.funded*rateIn(t,d.funded)*100)/100}
-    d._pay=pay;d._rate=d.role!=='set'&&d.sold?rateIn(t,d.funded):0;if(sale)count++;
+    let pay=0;d._rate=0;
+    if(d.sold&&d.role!=='sell'){pay+=tierFor(a+1).m;a++}
+    if(isSale(d)){d._rate=rateIn(tierFor(s+1),d.funded);pay+=Math.round(d.funded*d._rate*100)/100;s++}
+    d._pay=pay;
   }
-  return count;
+  return {s,a};
 }
 
 function render(){
@@ -736,21 +752,19 @@ function render(){
   if(!rows.length){$('aReps').innerHTML=`<div class="msg"><b>No reps yet</b>Reps show up here after they sign in and open the goal tracker.</div>`;return}
   $('aReps').innerHTML=rows.map(x=>{
     const pct=x.g.income?Math.min(100,x.earn/x.g.income*100):0;
-    const lvl=tierFor(x.total+1);
     const list=x.mine.length?`<div class="scroll"><table><thead><tr><th>Date</th><th>Customer</th><th>Role</th><th>Result</th><th class="r">Funded</th><th class="r">Rate</th><th class="r">Pay</th></tr></thead><tbody>${x.mine.map(d=>`<tr><td>${esc(d.date.slice(5).replace('-','/'))}</td><td>${esc(d.name||'–')}</td><td>${ROLE[d.role]||''}</td><td>${d.sold?'Sold':'Not sold'}</td><td class="r">${d.funded?fmt2(d.funded):'–'}</td><td class="r">${d._rate?Math.round(d._rate*100)+'%':'–'}</td><td class="r">${fmt2(d._pay)}</td></tr>`).join('')}</tbody></table></div>`:`<p class="note">Nothing logged in ${MONTHS[M]}.</p>`;
-    return `<details><summary><div class="who"><b>${esc(x.r.name||x.r.email)}</b><small>${esc(x.r.name?x.r.email+' · ':'')}${lvl.name} · ${x.total} sold all-time${x.r.pending?' · hasn\'t signed in yet':''}</small></div>
+    return `<details><summary><div class="who"><b>${esc(x.r.name||x.r.email)}</b><small>${esc(x.r.name?x.r.email+' · ':'')}${x.total.s} sales (${tierFor(x.total.s+1).name}) · ${x.total.a} sold appts (${tierFor(x.total.a+1).name})${x.r.pending?' · hasn\'t signed in yet':''}</small></div>
       <div class="n pay"><b>${fmt(x.earn)}</b><small>of ${fmt(x.g.income)}</small><div class="bar"><i style="width:${pct}%"></i></div></div>
       <div class="n"><b>${x.deals}/${x.g.deals}</b><small>deals</small></div>
       <div class="n"><b>${x.appts}/${x.g.appts}</b><small>appts set</small></div>
       <div class="n"><b>${x.ran?Math.round(x.deals/x.ran*100)+'%':'–'}</b><small>close rate</small></div></summary>
       <div class="det">${list}
         <div class="lvlwrap"><h3>Pay level${x.r.locked?'<span class="tag">Set by you</span>':''}</h3>
-          <div class="lvlrow" data-lvl data-email="${esc(x.r.email)}">
-            <input class="ct" type="text" inputmode="numeric" value="${Number(x.r.prior)||0}" aria-label="Deals sold before tracking">
-            <button type="button" data-p="0">New</button><button type="button" data-p="35">Level 2</button><button type="button" data-p="70">Level 3</button>
-            <button type="button" class="save" data-save>Save</button>${x.r.locked?'<button type="button" class="clr" data-clear>Let rep set it</button>':''}
+          <div data-lvl data-email="${esc(x.r.email)}">
+            ${LVROWS(Number(x.r.prior)||0,Number(x.r.priorA)||0)}
+            <div class="lvlrow" style="margin-top:8px"><button type="button" class="save" data-save>Save</button>${x.r.locked?'<button type="button" class="clr" data-clear>Let rep set it</button>':''}</div>
           </div>
-          <div class="lvlout" data-out>Deals sold before tracking. Now: <b>${lvlText(x.r.prior)}</b> on their next sale.</div>
+          <div class="lvlout" data-out>Counts before tracking. Next one pays at <b>${lvlText(x.r.prior,x.r.priorA)}</b>.</div>
         </div></div></details>`;
   }).join('');
 }
@@ -762,8 +776,8 @@ async function loadTeam(){
     const j=await r.json();
     LEVELS={};for(const l of j.levels||[])LEVELS[String(l.email).toLowerCase()]=l;
     const seen=new Set();
-    REPS=(j.reps||[]).map(x=>{const k=String(x.email||'').toLowerCase();seen.add(k);const l=LEVELS[k];return l?{...x,prior:l.prior,locked:true}:x});
-    for(const k in LEVELS)if(!seen.has(k))REPS.push({email:LEVELS[k].email,name:'',prior:LEVELS[k].prior,goals:{},deals:[],locked:true,pending:true});
+    REPS=(j.reps||[]).map(x=>{const k=String(x.email||'').toLowerCase();seen.add(k);const l=LEVELS[k];return l?{...x,prior:l.prior,priorA:l.priorA||0,locked:true}:x});
+    for(const k in LEVELS)if(!seen.has(k))REPS.push({email:LEVELS[k].email,name:'',prior:LEVELS[k].prior,priorA:LEVELS[k].priorA||0,goals:{},deals:[],locked:true,pending:true});
   }
   catch(e){REPS=null}
   loading=false;render();
@@ -771,31 +785,37 @@ async function loadTeam(){
 const go=d=>{M+=d;if(M<0){M=11;Y--}if(M>11){M=0;Y++}render()};
 $('aPrev').onclick=()=>go(-1);$('aNext').onclick=()=>go(1);$('aRefresh').onclick=loadTeam;
 document.addEventListener('adminopen',()=>{if(!REPS)loadTeam();else render()});
-async function saveLevel(row,prior){
+function LVROWS(s,a){
+  const row=(k,label,v)=>`<div class="lvlrow" style="margin-top:8px"><span style="flex:1 1 100%;color:var(--mute);font-size:14px">${label}</span><input class="ct" data-k="${k}" type="text" inputmode="numeric" value="${v}" placeholder="0" aria-label="${label}"><button type="button" data-p="0">New</button><button type="button" data-p="35">Level 2</button><button type="button" data-p="70">Level 3</button></div>`;
+  return row('s','Sales (commission %)',s)+row('a','Sold appts set (marketer)',a);
+}
+document.getElementById('lvTopRows').innerHTML=LVROWS('','');
+async function saveLevel(row,prior,priorA){
   const out=row.parentElement.querySelector('[data-out]');
   const email=row.dataset.email||row.querySelector('.em')?.value.trim();
   if(!email){out.className='lvlout err';out.textContent='Enter the rep\'s email.';return}
-  if(prior!==null&&(!Number.isFinite(prior)||prior<0)){out.className='lvlout err';out.textContent='Enter a deal count of 0 or more.';return}
+  if(prior!==null&&(!Number.isFinite(prior)||prior<0||!Number.isFinite(priorA)||priorA<0)){out.className='lvlout err';out.textContent='Enter both counts (0 or more).';return}
   out.className='lvlout';out.textContent='Saving…';
   try{
-    const r=await fetch('/api/admin',{method:'PUT',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({email,prior})});
+    const r=await fetch('/api/admin',{method:'PUT',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({email,prior,priorA})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.error||'Couldn\'t save.');
     const open=[...document.querySelectorAll('#aReps details[open] [data-email]')].map(e=>e.dataset.email);
     REPS=null;await loadTeam();
     document.querySelectorAll('#aReps [data-email]').forEach(e=>{if(open.includes(e.dataset.email)||e.dataset.email.toLowerCase()===email.toLowerCase())e.closest('details').open=true});
-    const msg=prior===null?`Cleared. ${email} can set their own deal count again.`:`Saved. ${email} is at ${lvlText(prior)} on their next sale.`;
+    const msg=prior===null?`Cleared. ${email} can set their own deal count again.`:`Saved. ${email}'s next one pays at ${lvlText(prior,priorA)}.`;
     const target=row.dataset.email?document.querySelector(`#aReps [data-email="${CSS.escape(row.dataset.email)}"]`)?.parentElement.querySelector('[data-out]'):out;
     if(target){target.className='lvlout ok';target.textContent=msg}
-    if(!row.dataset.email){row.querySelector('.em').value='';row.querySelector('.ct').value=''}
+    if(!row.dataset.email){row.querySelector('.em').value='';row.querySelectorAll('.ct').forEach(i=>i.value='')}
   }catch(e){out.className='lvlout err';out.textContent=e.message||'Couldn\'t save. Try again.'}
 }
 document.getElementById('admin').addEventListener('click',e=>{
   const row=e.target.closest('[data-lvl]');if(!row)return;
   const p=e.target.closest('[data-p]');
-  if(p){row.querySelector('.ct').value=p.dataset.p;const out=row.parentElement.querySelector('[data-out]');out.className='lvlout';out.innerHTML=`Will be <b>${lvlText(p.dataset.p)}</b> on their next sale. Tap Save.`;return}
-  if(e.target.closest('[data-save]')){const v=String(row.querySelector('.ct').value).replace(/[^0-9.]/g,'');saveLevel(row,v===''?NaN:Math.round(Number(v)))}
-  if(e.target.closest('[data-clear]'))saveLevel(row,null);
+  const val=k=>{const v=String(row.querySelector(`.ct[data-k="${k}"]`).value).replace(/[^0-9.]/g,'');return v===''?NaN:Math.round(Number(v))};
+  if(p){p.closest('.lvlrow').querySelector('.ct').value=p.dataset.p;const out=row.parentElement.querySelector('[data-out]');const s=val('s'),a=val('a');out.className='lvlout';out.innerHTML=Number.isFinite(s)&&Number.isFinite(a)?`Next one will pay at <b>${lvlText(s,a)}</b>. Tap Save.`:'Fill in both counts, then tap Save.';return}
+  if(e.target.closest('[data-save]'))saveLevel(row,val('s'),val('a'));
+  if(e.target.closest('[data-clear]'))saveLevel(row,null,null);
 });
 render();
 }

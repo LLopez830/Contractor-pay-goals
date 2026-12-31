@@ -31,8 +31,11 @@ export default async (req) => {
       return Response.json({ ok: true, cleared: true })
     }
     const prior = Math.round(Number(body?.prior))
-    if (!Number.isFinite(prior) || prior < 0 || prior > 100000) return Response.json({ error: 'Enter a deal count of 0 or more.' }, { status: 400 })
-    const level = { email, prior, setBy: user.email, updated: new Date().toISOString() }
+    const priorA = Math.round(Number(body?.priorA ?? 0))
+    const bad = n => !Number.isFinite(n) || n < 0 || n > 100000
+    if (bad(prior) || bad(priorA)) return Response.json({ error: 'Enter counts of 0 or more.' }, { status: 400 })
+    // prior = sales already made (commission % level); priorA = sold appointments already set (marketer pay level)
+    const level = { email, prior, priorA, setBy: user.email, updated: new Date().toISOString() }
     await store.setJSON(levelKey(email), level)
     return Response.json({ ok: true, level })
   }

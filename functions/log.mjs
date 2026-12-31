@@ -29,11 +29,12 @@ export default async (req) => {
   // A pay level set by an admin wins over whatever the rep entered.
   const level = await store.get(`levels/${encodeURIComponent(String(user.email).trim().toLowerCase())}`, { type: 'json', consistency: 'strong' })
   const lockedPrior = level && Number.isFinite(level.prior) ? level.prior : null
+  const lockedPriorA = level && Number.isFinite(level.priorA) ? level.priorA : (lockedPrior !== null ? 0 : null)
 
   if (req.method === 'GET') {
     const doc = await store.get(key, { type: 'json', consistency: 'strong' })
-    if (doc && lockedPrior !== null) doc.prior = lockedPrior
-    return Response.json({ me, doc: doc || null, lockedPrior })
+    if (doc && lockedPrior !== null) { doc.prior = lockedPrior; doc.priorA = lockedPriorA }
+    return Response.json({ me, doc: doc || null, lockedPrior, lockedPriorA })
   }
 
   if (req.method === 'PUT') {
@@ -48,12 +49,13 @@ export default async (req) => {
       email: user.email,
       name: nameOf(user),
       prior: lockedPrior !== null ? lockedPrior : Math.max(0, Number(body?.prior) || 0),
+      priorA: lockedPrior !== null ? lockedPriorA : Math.max(0, Number(body?.priorA) || 0),
       goals,
       deals,
       updated: new Date().toISOString(),
     }
     await store.setJSON(key, doc)
-    return Response.json({ ok: true, me, lockedPrior })
+    return Response.json({ ok: true, me, lockedPrior, lockedPriorA })
   }
 
   return new Response('Method not allowed', { status: 405 })
